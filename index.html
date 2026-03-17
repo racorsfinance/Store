@@ -4,8 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Store Stock Management</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.5/JsBarcode.all.min.js"></script>
+    
     <style>
         @media print {
             body * { visibility: hidden; }
@@ -34,23 +36,24 @@
             <div class="space-y-4 text-left">
                 <div>
                     <label class="block text-sm font-bold text-gray-700">Username</label>
-                    <input type="text" id="login-user" class="w-full border p-2 rounded outline-none">
+                    <input type="text" id="login-user" class="w-full border p-2 rounded outline-none focus:border-blue-500">
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-gray-700">Password</label>
-                    <input type="password" id="login-pass" class="w-full border p-2 rounded outline-none" onkeypress="handleLoginEnter(event)">
+                    <input type="password" id="login-pass" class="w-full border p-2 rounded outline-none focus:border-blue-500" onkeypress="handleLoginEnter(event)">
                 </div>
                 <button onclick="attemptLogin()" class="w-full bg-blue-600 text-white font-bold py-2 rounded hover:bg-blue-700">Log In</button>
-                <p id="login-error" class="text-red-500 text-sm hidden text-center"></p>
+                <p id="login-error" class="text-red-500 text-sm hidden text-center mt-2"></p>
             </div>
         </div>
     </div>
 
     <div id="app-wrapper" class="hidden">
+        
         <nav class="bg-blue-800 text-white p-4 shadow-md flex justify-between items-center no-print">
-            <div class="flex items-center gap-2">
+            <div class="flex items-center">
                 <h1 class="text-xl font-bold">StockManager</h1>
-                <span id="nav-user-badge" class="bg-blue-600 px-2 py-1 rounded text-xs font-mono ml-2"></span>
+                <span id="nav-user-badge" class="bg-blue-600 px-2 py-1 rounded text-xs font-mono ml-3"></span>
             </div>
             <div class="space-x-4 flex items-center text-sm font-semibold">
                 <button onclick="switchView('dashboard')" class="hover:text-blue-200">Dashboard</button>
@@ -59,7 +62,7 @@
                 <button onclick="switchView('master')" class="admin-only hover:text-blue-200">Item Master</button>
                 <button onclick="switchView('users')" class="admin-only hover:text-blue-200">Users</button>
                 <button onclick="switchView('data')" class="admin-only hover:text-blue-200">Data & Sync</button>
-                <button onclick="logout()" class="text-red-300 border border-red-400 px-2 py-1 rounded hover:bg-red-800">Logout</button>
+                <button onclick="logout()" class="text-red-200 border border-red-400 px-3 py-1 rounded hover:bg-red-700 hover:text-white transition">Logout</button>
             </div>
         </nav>
 
@@ -67,19 +70,17 @@
             
             <div id="view-dashboard" class="view-section">
                 <h2 class="text-2xl font-bold mb-4">Stock Dashboard</h2>
-                
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                    <div class="bg-red-50 border-l-4 border-red-500 p-4 shadow">
+                    <div class="bg-red-50 border-l-4 border-red-500 p-4 shadow-sm">
                         <h3 class="font-bold text-red-700">Urgent: Order Today</h3>
                         <ul id="urgent-list" class="mt-2 text-sm text-red-600 list-disc pl-5"></ul>
                     </div>
-                    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 shadow">
+                    <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 shadow-sm">
                         <h3 class="font-bold text-yellow-700">Low Stock Warning</h3>
                         <ul id="low-stock-list" class="mt-2 text-sm text-yellow-600 list-disc pl-5"></ul>
                     </div>
                 </div>
-
-                <div class="bg-white rounded shadow overflow-x-auto">
+                <div class="bg-white rounded shadow-sm overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead><tr class="bg-gray-200"><th class="p-3">Code</th><th class="p-3">Name</th><th class="p-3">Current Stock</th><th class="p-3">Status</th></tr></thead>
                         <tbody id="dashboard-table-body"></tbody>
@@ -89,21 +90,24 @@
 
             <div id="view-scan" class="view-section hidden">
                 <h2 class="text-2xl font-bold mb-4">Scan Item</h2>
-                <div class="bg-white p-6 rounded shadow max-w-md mx-auto text-center border-t-4 border-blue-500">
+                <div class="bg-white p-6 rounded shadow-sm max-w-md mx-auto text-center border-t-4 border-blue-500">
                     <p class="mb-4 text-gray-600 text-sm">Scan barcode to begin.</p>
                     <input type="text" id="scanner-input" onkeypress="handleScan(event)" autofocus>
                     
                     <div id="scan-dialog" class="hidden mt-4 text-left border-t pt-4">
                         <h3 class="text-xl font-bold text-blue-800" id="scan-item-name"></h3>
-                        <p class="text-sm text-gray-500 mb-4">Code: <span id="scan-item-code"></span> | Stock: <span id="scan-current-stock" class="font-bold"></span></p>
+                        <p class="text-sm text-gray-500 mb-4">Code: <span id="scan-item-code"></span> | Stock: <span id="scan-current-stock" class="font-bold"></span> <span id="scan-uom-display" class="text-xs"></span></p>
                         <div class="flex gap-4 mb-4 bg-gray-50 p-2 rounded">
-                            <label><input type="radio" name="scanType" value="IN" checked class="w-4 h-4 text-blue-600"> IN</label>
-                            <label class="ml-4"><input type="radio" name="scanType" value="OUT" class="w-4 h-4 text-red-600"> OUT</label>
+                            <label class="flex items-center"><input type="radio" name="scanType" value="IN" checked class="mr-2"> <span class="font-bold text-green-700">IN</span></label>
+                            <label class="flex items-center ml-4"><input type="radio" name="scanType" value="OUT" class="mr-2"> <span class="font-bold text-red-700">OUT</span></label>
                         </div>
                         <label class="block text-sm font-bold mb-1">Quantity</label>
-                        <input type="number" id="scan-qty" value="1" min="1" class="w-full border p-2 rounded mb-4 font-mono text-lg">
-                        <button onclick="submitLog()" class="w-full bg-blue-800 text-white font-bold py-3 rounded hover:bg-blue-700">Confirm Transaction</button>
-                        <p id="scan-error" class="text-red-500 text-sm mt-2 hidden text-center"></p>
+                        <div class="flex items-center gap-2 mb-4">
+                            <input type="number" id="scan-qty" value="1" min="1" class="w-full border p-2 rounded font-mono text-lg">
+                            <span id="scan-uom-label" class="font-bold text-gray-500 w-16"></span>
+                        </div>
+                        <button onclick="submitLog()" class="w-full bg-blue-800 text-white font-bold py-3 rounded hover:bg-blue-700 transition">Confirm Transaction</button>
+                        <p id="scan-error" class="text-red-500 text-sm mt-2 hidden text-center font-bold"></p>
                     </div>
                 </div>
             </div>
@@ -112,27 +116,28 @@
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-2xl font-bold">Item Master</h2>
                     <div class="space-x-2">
-                        <button onclick="exportCSV('master')" class="bg-green-600 text-white px-3 py-1 rounded shadow hover:bg-green-700">Export CSV</button>
-                        <button onclick="openPrintModal()" class="bg-purple-600 text-white px-3 py-1 rounded shadow hover:bg-purple-700">Print Selected</button>
+                        <button onclick="exportCSV('master')" class="bg-green-600 text-white px-3 py-1 rounded shadow-sm hover:bg-green-700">Export CSV</button>
+                        <button onclick="openPrintModal()" class="bg-purple-600 text-white px-3 py-1 rounded shadow-sm hover:bg-purple-700">Print Selected</button>
                     </div>
                 </div>
                 
-                <div class="bg-white p-4 rounded shadow mb-6 border-l-4 border-blue-500">
-                    <div class="grid grid-cols-2 md:grid-cols-6 gap-2">
+                <div class="bg-white p-4 rounded shadow-sm mb-6 border-l-4 border-blue-500">
+                    <div class="grid grid-cols-2 md:grid-cols-7 gap-2">
                         <input type="text" id="new-code" placeholder="Code" class="border p-2 text-sm rounded">
                         <input type="text" id="new-name" placeholder="Item Name" class="border p-2 text-sm md:col-span-2 rounded">
+                        <input type="text" id="new-uom" placeholder="UOM (e.g. Kg)" class="border p-2 text-sm rounded">
                         <input type="number" id="new-open" placeholder="Open Stock" class="border p-2 text-sm rounded">
                         <input type="number" id="new-min" placeholder="Min Stock" class="border p-2 text-sm rounded">
                         <input type="number" id="new-lead" placeholder="Lead (Days)" class="border p-2 text-sm rounded">
                     </div>
-                    <button onclick="addItem()" class="mt-3 bg-blue-800 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 shadow">Save Item</button>
+                    <button onclick="addItem()" class="mt-3 bg-blue-800 text-white px-4 py-2 rounded text-sm hover:bg-blue-700 shadow-sm">Save Item</button>
                 </div>
 
-                <div class="bg-white rounded shadow overflow-x-auto">
+                <div class="bg-white rounded shadow-sm overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead><tr class="bg-gray-200">
                             <th class="p-2 w-10 text-center"><input type="checkbox" onclick="toggleAllCheckboxes(this)"></th>
-                            <th class="p-2">Code</th><th class="p-2">Name</th><th class="p-2">Open Stock</th><th class="p-2">Min Level</th><th class="p-2">Lead (Days)</th><th class="p-2 text-center">Actions</th>
+                            <th class="p-2">Code</th><th class="p-2">Name</th><th class="p-2">UOM</th><th class="p-2">Open Stock</th><th class="p-2">Min Level</th><th class="p-2">Lead (Days)</th><th class="p-2 text-center">Actions</th>
                         </tr></thead>
                         <tbody id="master-table-body"></tbody>
                     </table>
@@ -142,11 +147,14 @@
             <div id="view-logs" class="view-section hidden">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-2xl font-bold">Transaction Logs</h2>
-                    <button onclick="exportCSV('logs')" class="bg-green-600 text-white px-3 py-1 rounded shadow hover:bg-green-700">Export CSV</button>
+                    <div class="space-x-2">
+                        <button onclick="exportCSV('logs')" class="bg-green-600 text-white px-3 py-1 rounded shadow-sm hover:bg-green-700">Export CSV</button>
+                        <button onclick="openManualLogModal()" class="admin-only bg-blue-800 text-white px-3 py-1 rounded shadow-sm hover:bg-blue-700">Add Manual Log</button>
+                    </div>
                 </div>
-                <div class="bg-white rounded shadow overflow-x-auto">
+                <div class="bg-white rounded shadow-sm overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
-                        <thead><tr class="bg-gray-200"><th class="p-2">Date/Time</th><th class="p-2">User</th><th class="p-2">Code</th><th class="p-2">Type</th><th class="p-2">Qty</th></tr></thead>
+                        <thead><tr class="bg-gray-200"><th class="p-2">Date/Time</th><th class="p-2">User</th><th class="p-2">Code</th><th class="p-2">Type</th><th class="p-2">Qty</th><th class="p-2">UOM</th></tr></thead>
                         <tbody id="logs-table-body"></tbody>
                     </table>
                 </div>
@@ -154,15 +162,15 @@
 
             <div id="view-users" class="view-section hidden">
                 <h2 class="text-2xl font-bold mb-4">User Management</h2>
-                <div class="bg-white p-4 rounded shadow mb-6 max-w-2xl border-l-4 border-blue-500">
+                <div class="bg-white p-4 rounded shadow-sm mb-6 max-w-2xl border-l-4 border-blue-500">
                     <div class="flex gap-2">
                         <input type="text" id="new-user-name" placeholder="Username" class="border p-2 rounded flex-1">
                         <input type="text" id="new-user-pass" placeholder="Password" class="border p-2 rounded flex-1">
                         <select id="new-user-role" class="border p-2 rounded bg-gray-50"><option value="Staff">Staff</option><option value="Admin">Admin</option></select>
-                        <button onclick="addUser()" class="bg-blue-800 text-white px-4 py-2 rounded hover:bg-blue-700 shadow">Add</button>
+                        <button onclick="addUser()" class="bg-blue-800 text-white px-4 py-2 rounded hover:bg-blue-700 shadow-sm">Add</button>
                     </div>
                 </div>
-                <div class="bg-white rounded shadow max-w-2xl overflow-x-auto">
+                <div class="bg-white rounded shadow-sm max-w-2xl overflow-x-auto">
                     <table class="w-full text-left border-collapse text-sm">
                         <thead><tr class="bg-gray-200"><th class="p-2">Username</th><th class="p-2">Role</th><th class="p-2">Password</th><th class="p-2">Actions</th></tr></thead>
                         <tbody id="users-table-body"></tbody>
@@ -173,27 +181,66 @@
             <div id="view-data" class="view-section hidden">
                 <h2 class="text-2xl font-bold mb-4">Data Management</h2>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-white p-6 rounded shadow border-t-4 border-gray-500">
+                    
+                    <div class="bg-white p-6 rounded shadow-sm border-t-4 border-blue-500">
                         <h3 class="text-xl font-bold mb-4">Local File Backup</h3>
-                        <button onclick="exportLocalJSON()" class="w-full bg-gray-100 font-bold py-2 rounded border mb-2 hover:bg-gray-200 transition">Export PC Backup</button>
+                        <p class="text-sm text-gray-600 mb-4">Download a physical JSON file to your PC as a fail-safe.</p>
+                        <button onclick="exportLocalJSON()" class="w-full bg-blue-50 font-bold py-2 rounded border border-blue-200 mb-3 hover:bg-blue-100 transition text-blue-800">Export PC Backup</button>
                         <div class="relative">
                             <input type="file" accept=".json" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="importLocalJSON(event)">
-                            <button class="w-full bg-white font-bold py-2 rounded border hover:bg-gray-50 transition">Import PC Backup</button>
+                            <button class="w-full bg-white font-bold py-2 rounded border border-gray-300 hover:bg-gray-50 transition text-gray-700">Import PC Backup</button>
                         </div>
                     </div>
 
-                    <div class="bg-white p-6 rounded shadow border-t-4 border-green-500">
-                        <h3 class="text-xl font-bold mb-4">Google Drive Sync</h3>
-                        <button onclick="handleAuthClick()" class="w-full bg-white border font-bold py-2 rounded mb-2 hover:bg-gray-50 transition">Login to Google</button>
-                        <button onclick="handleSignoutClick()" class="w-full text-red-500 text-sm hover:underline">Disconnect</button>
+                    <div class="bg-white p-6 rounded shadow-sm border-t-4 border-green-500 flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold mb-4">Google Drive Sync</h3>
+                            <button onclick="handleAuthClick()" class="w-full bg-white border border-gray-300 font-bold py-2 rounded mb-2 hover:bg-gray-50 transition text-gray-700">Login to Google</button>
+                        </div>
+                        <button onclick="handleSignoutClick()" class="w-full text-red-500 text-sm hover:underline mt-4">Disconnect</button>
                     </div>
+
+                    <div class="bg-red-50 p-6 rounded shadow-sm border-t-4 border-red-600 md:col-span-2 mt-4">
+                        <h3 class="text-xl font-bold text-red-700 mb-2">Danger Zone: System Reset</h3>
+                        <p class="text-sm text-red-600 mb-4">This will permanently delete all Items, Logs, and Users from this device. It cannot be undone without a PC Backup file.</p>
+                        <button onclick="factoryReset()" class="bg-red-600 text-white font-bold py-2 px-6 rounded hover:bg-red-700 shadow-sm transition">Factory Reset Data</button>
+                    </div>
+
                 </div>
             </div>
         </div>
     </div>
 
+    <div id="manual-log-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center no-print z-50">
+        <div class="bg-white p-6 rounded shadow-lg w-96 border-t-4 border-yellow-500">
+            <h3 class="text-xl font-bold mb-2">Manual Adjustment</h3>
+            <p class="text-xs text-gray-500 mb-4">Directly inject logs for audits or corrections.</p>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm font-bold">Select Item</label>
+                    <select id="manual-item-select" class="w-full border p-2 rounded"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold">Type</label>
+                    <select id="manual-type-select" class="w-full border p-2 rounded bg-gray-50">
+                        <option value="IN">IN (Add Stock)</option>
+                        <option value="OUT">OUT (Remove Stock)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold">Quantity</label>
+                    <input type="number" id="manual-qty" min="1" value="1" class="w-full border p-2 rounded font-mono">
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end gap-2">
+                <button onclick="closeModal('manual-log-modal')" class="bg-gray-200 px-4 py-2 rounded hover:bg-gray-300 text-gray-800">Cancel</button>
+                <button onclick="submitManualLog()" class="bg-yellow-600 text-white px-4 py-2 rounded font-bold shadow hover:bg-yellow-700">Force Log Entry</button>
+            </div>
+        </div>
+    </div>
+
     <div id="edit-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center no-print z-50">
-        <div class="bg-white p-6 rounded shadow-lg w-96">
+        <div class="bg-white p-6 rounded shadow-lg w-96 border-t-4 border-blue-500">
             <h3 class="text-xl font-bold mb-4">Edit Item</h3>
             <div class="space-y-3">
                 <div>
@@ -204,11 +251,17 @@
                     <label class="block text-sm font-bold">Item Name</label>
                     <input type="text" id="edit-name" class="w-full border p-2 rounded">
                 </div>
-                <div>
-                    <label class="block text-sm font-bold">Opening Stock</label>
-                    <input type="number" id="edit-open" class="w-full border p-2 rounded">
-                    <p id="edit-open-warning" class="text-xs text-red-500 mt-1 hidden bg-red-50 p-1 rounded">Locked: Item has transaction logs.</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-sm font-bold">Opening Stock</label>
+                        <input type="number" id="edit-open" class="w-full border p-2 rounded">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold">UOM</label>
+                        <input type="text" id="edit-uom" class="w-full border p-2 rounded">
+                    </div>
                 </div>
+                <p id="edit-open-warning" class="text-xs text-red-500 hidden bg-red-50 p-1 rounded border border-red-200">Opening Stock Locked: Logs exist.</p>
                 <div class="grid grid-cols-2 gap-2">
                     <div><label class="block text-sm font-bold">Min Stock</label><input type="number" id="edit-min" class="w-full border p-2 rounded"></div>
                     <div><label class="block text-sm font-bold">Lead (Days)</label><input type="number" id="edit-lead" class="w-full border p-2 rounded"></div>
@@ -229,8 +282,8 @@
                 <div><label class="text-sm font-bold">Height (cm)</label><input type="number" id="print-height" value="2" class="w-full border p-2 text-center"></div>
             </div>
             <div class="flex justify-end gap-2">
-                <button onclick="closeModal('print-config-modal')" class="bg-gray-200 px-4 py-2 rounded">Cancel</button>
-                <button onclick="executePrint()" class="bg-purple-600 text-white px-4 py-2 rounded shadow">Generate & Print</button>
+                <button onclick="closeModal('print-config-modal')" class="bg-gray-200 text-gray-800 px-4 py-2 rounded hover:bg-gray-300">Cancel</button>
+                <button onclick="executePrint()" class="bg-purple-600 text-white px-4 py-2 rounded shadow hover:bg-purple-700">Generate & Print</button>
             </div>
         </div>
     </div>
@@ -251,17 +304,15 @@
         let activeUser = null; 
         let activeScanItem = null;
 
-        // --- AUTHENTICATION & PERSISTENCE (Using LocalStorage so refresh doesn't log out) ---
+        // --- AUTHENTICATION & PERSISTENCE ---
         function checkSession() {
-            const storedSession = localStorage.getItem('activeStockSession');
+            const storedSession = sessionStorage.getItem('activeStockSession');
             if (storedSession) {
                 activeUser = JSON.parse(storedSession);
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('app-wrapper').classList.remove('hidden');
                 document.getElementById('nav-user-badge').innerText = `${activeUser.name} [${activeUser.role}]`;
-                applyPermissions();
-                switchView('dashboard');
-                renderUsersTable();
+                applyPermissions(); switchView('dashboard'); renderUsersTable();
             }
         }
 
@@ -275,21 +326,18 @@
             
             if(foundUser) {
                 activeUser = foundUser;
-                localStorage.setItem('activeStockSession', JSON.stringify(activeUser)); // Persistent Session
+                sessionStorage.setItem('activeStockSession', JSON.stringify(activeUser)); 
                 err.classList.add('hidden');
                 document.getElementById('login-screen').classList.add('hidden');
                 document.getElementById('app-wrapper').classList.remove('hidden');
                 document.getElementById('nav-user-badge').innerText = `${activeUser.name} [${activeUser.role}]`;
                 document.getElementById('login-pass').value = ''; 
-                applyPermissions(); 
-                switchView('dashboard'); 
-                renderUsersTable();
+                applyPermissions(); switchView('dashboard'); renderUsersTable();
             } else { err.innerText = "Invalid Username or Password"; err.classList.remove('hidden'); }
         }
 
         function logout() {
-            activeUser = null;
-            localStorage.removeItem('activeStockSession'); // Kill session permanently
+            activeUser = null; sessionStorage.removeItem('activeStockSession'); 
             document.getElementById('app-wrapper').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
         }
@@ -300,38 +348,30 @@
             else { adminEls.forEach(el => el.classList.remove('hidden-for-staff')); }
         }
 
-        // --- RESTORED USER MANAGEMENT ---
+        // --- USER MANAGEMENT ---
         function addUser() {
             const name = document.getElementById('new-user-name').value.trim();
             const pass = document.getElementById('new-user-pass').value;
             const role = document.getElementById('new-user-role').value;
-            
             if(!name || !pass) return alert("Name and password required.");
             if(users.some(u => u.name.toLowerCase() === name.toLowerCase())) return alert("Username already exists.");
-            
-            users.push({name, role, pass});
-            saveData();
-            document.getElementById('new-user-name').value = '';
-            document.getElementById('new-user-pass').value = '';
+            users.push({name, role, pass}); saveData();
+            document.getElementById('new-user-name').value = ''; document.getElementById('new-user-pass').value = '';
             renderUsersTable();
         }
 
         function renderUsersTable() {
-            const tbody = document.getElementById('users-table-body');
-            tbody.innerHTML = users.map((u, i) => `
-                <tr class="border-b">
+            document.getElementById('users-table-body').innerHTML = users.map((u, i) => `
+                <tr class="border-b hover:bg-gray-50">
                     <td class="p-2 font-bold">${u.name}</td><td class="p-2">${u.role}</td><td class="p-2 text-gray-400 font-mono text-xs">${u.pass}</td>
-                    <td class="p-2"><button onclick="deleteUser(${i})" class="text-red-500 hover:underline text-xs">Delete</button></td>
+                    <td class="p-2"><button onclick="deleteUser(${i})" class="text-red-500 hover:underline text-xs font-bold">Delete</button></td>
                 </tr>`).join('');
         }
 
         function deleteUser(index) {
             if(users.length === 1) return alert("Cannot delete the last admin account.");
             if(users[index].name === activeUser.name) return alert("Cannot delete your own active account.");
-            if(confirm("Delete user " + users[index].name + "?")) {
-                users.splice(index, 1);
-                saveData(); renderUsersTable();
-            }
+            if(confirm("Delete user " + users[index].name + "?")) { users.splice(index, 1); saveData(); renderUsersTable(); }
         }
 
         // --- CORE DATA HANDLING ---
@@ -353,7 +393,7 @@
             return stock;
         }
 
-        // --- DASHBOARD (RESTORED PLANNING LOGIC) ---
+        // --- DASHBOARD ---
         function updateDashboard() {
             const tbody = document.getElementById('dashboard-table-body');
             const lowList = document.getElementById('low-stock-list');
@@ -364,24 +404,32 @@
                 const current = calculateCurrentStock(item.code);
                 const min = parseInt(item.minStock);
                 const isLow = current <= min;
+                const uomDisp = item.uom || '';
                 
-                tbody.innerHTML += `<tr class="border-b"><td class="p-3 font-mono">${item.code}</td><td class="p-3">${item.name}</td><td class="p-3 font-bold text-lg">${current}</td><td class="p-3">${isLow ? '<span class="text-red-500 font-bold bg-red-100 px-2 rounded">LOW</span>' : '<span class="text-green-600 bg-green-50 px-2 rounded">OK</span>'}</td></tr>`;
+                tbody.innerHTML += `<tr class="border-b hover:bg-gray-50"><td class="p-3 font-mono">${item.code}</td><td class="p-3">${item.name}</td><td class="p-3 font-bold text-lg">${current} <span class="text-xs text-gray-500 font-normal">${uomDisp}</span></td><td class="p-3">${isLow ? '<span class="text-red-600 font-bold bg-red-100 px-2 rounded">LOW</span>' : '<span class="text-green-700 bg-green-100 px-2 rounded">OK</span>'}</td></tr>`;
 
                 if (isLow) {
-                    lowList.innerHTML += `<li><b>${item.name}</b> (${item.code}) - Stock: ${current} (Min: ${min})</li>`;
+                    lowList.innerHTML += `<li><b>${item.name}</b> (${item.code}) - Stock: ${current} ${uomDisp} (Min: ${min})</li>`;
                     if (parseInt(item.leadTime) > 5) {
                         const reorderQty = Math.ceil((min * 1.2) - current);
-                        urgentList.innerHTML += `<li><b>${item.name}</b> - Required: <span class="bg-red-200 px-1 rounded font-bold">${reorderQty}</span></li>`;
+                        urgentList.innerHTML += `<li><b>${item.name}</b> - Required: <span class="bg-red-200 text-red-800 px-1 rounded font-bold">${reorderQty} ${uomDisp}</span></li>`;
                     }
                 }
             });
         }
 
-        // --- ITEM MASTER (RESTORED EDIT LOGIC) ---
+        // --- ITEM MASTER & EDIT ---
         function addItem() {
             const code = document.getElementById('new-code').value.trim();
             if(!code || items.some(i => i.code === code)) return alert("Code exists or invalid.");
-            items.push({code, name: document.getElementById('new-name').value, openStock: document.getElementById('new-open').value||0, minStock: document.getElementById('new-min').value||0, leadTime: document.getElementById('new-lead').value||0});
+            items.push({
+                code, 
+                name: document.getElementById('new-name').value, 
+                uom: document.getElementById('new-uom').value || 'Nos',
+                openStock: document.getElementById('new-open').value||0, 
+                minStock: document.getElementById('new-min').value||0, 
+                leadTime: document.getElementById('new-lead').value||0
+            });
             saveData(); renderMasterTable(); document.querySelectorAll('input[id^="new-"]').forEach(i => i.value = '');
         }
 
@@ -389,10 +437,12 @@
             document.getElementById('master-table-body').innerHTML = items.map((i, index) => `
                 <tr class="border-b hover:bg-gray-50">
                     <td class="p-2 text-center"><input type="checkbox" class="print-cb" value="${i.code}"></td>
-                    <td class="p-2 font-mono">${i.code}</td><td class="p-2">${i.name}</td><td class="p-2">${i.openStock}</td><td class="p-2">${i.minStock}</td><td class="p-2">${i.leadTime}</td>
+                    <td class="p-2 font-mono">${i.code}</td><td class="p-2">${i.name}</td>
+                    <td class="p-2 text-gray-500 text-xs">${i.uom || '-'}</td>
+                    <td class="p-2">${i.openStock}</td><td class="p-2">${i.minStock}</td><td class="p-2">${i.leadTime}</td>
                     <td class="p-2 text-center space-x-2">
-                        <button onclick="openEditModal('${i.code}')" class="text-blue-600 hover:underline font-bold">Edit</button>
-                        <button onclick="deleteItem(${index})" class="text-red-500 hover:underline">Delete</button>
+                        <button onclick="openEditModal('${i.code}')" class="text-blue-600 hover:text-blue-800 font-bold">Edit</button>
+                        <button onclick="deleteItem(${index})" class="text-red-500 hover:text-red-700 font-bold ml-2">Delete</button>
                     </td>
                 </tr>`).join('');
         }
@@ -407,6 +457,7 @@
             
             document.getElementById('edit-code').value = item.code;
             document.getElementById('edit-name').value = item.name;
+            document.getElementById('edit-uom').value = item.uom || '';
             document.getElementById('edit-min').value = item.minStock;
             document.getElementById('edit-lead').value = item.leadTime;
             
@@ -427,6 +478,7 @@
             let itemIndex = items.findIndex(i => i.code === code);
             if(itemIndex > -1) {
                 items[itemIndex].name = document.getElementById('edit-name').value;
+                items[itemIndex].uom = document.getElementById('edit-uom').value || 'Nos';
                 items[itemIndex].minStock = document.getElementById('edit-min').value;
                 items[itemIndex].leadTime = document.getElementById('edit-lead').value;
                 if(!document.getElementById('edit-open').readOnly) {
@@ -441,10 +493,16 @@
             if (e.key === 'Enter') {
                 const code = e.target.value.trim(); e.target.value = ''; 
                 activeScanItem = items.find(i => i.code === code);
-                if (!activeScanItem) return alert("Unrecognised item.");
+                if (!activeScanItem) {
+                    document.getElementById('scan-error').innerText = "Barcode unrecognised. Item not in Master list.";
+                    document.getElementById('scan-error').classList.remove('hidden');
+                    return;
+                }
                 document.getElementById('scan-dialog').classList.remove('hidden');
                 document.getElementById('scan-item-name').innerText = activeScanItem.name;
                 document.getElementById('scan-item-code').innerText = activeScanItem.code;
+                document.getElementById('scan-uom-display').innerText = activeScanItem.uom || '';
+                document.getElementById('scan-uom-label').innerText = activeScanItem.uom || '';
                 document.getElementById('scan-current-stock').innerText = calculateCurrentStock(code);
                 document.getElementById('scan-qty').value = 1;
                 document.getElementById('scan-error').classList.add('hidden');
@@ -463,13 +521,50 @@
                 return;
             }
 
-            logs.push({timestamp: new Date().toLocaleString(), user: activeUser.name, code: activeScanItem.code, type, qty});
+            logs.push({
+                timestamp: new Date().toLocaleString(), 
+                user: activeUser.name, 
+                code: activeScanItem.code, 
+                uom: activeScanItem.uom || '-',
+                type, 
+                qty
+            });
             saveData(); document.getElementById('scan-dialog').classList.add('hidden');
             document.getElementById('scanner-input').focus();
         }
 
+        // --- MANUAL LOG (ADMIN) ---
+        function openManualLogModal() {
+            const select = document.getElementById('manual-item-select');
+            select.innerHTML = items.map(i => `<option value="${i.code}">${i.name} (${i.code}) - Stock: ${calculateCurrentStock(i.code)} ${i.uom || ''}</option>`).join('');
+            document.getElementById('manual-log-modal').classList.remove('hidden');
+        }
+
+        function submitManualLog() {
+            const code = document.getElementById('manual-item-select').value;
+            const item = items.find(i => i.code === code);
+            const type = document.getElementById('manual-type-select').value;
+            const qty = parseInt(document.getElementById('manual-qty').value);
+            
+            logs.push({ 
+                timestamp: new Date().toLocaleString() + " [MANUAL]", 
+                user: activeUser.name, 
+                code: item.code,
+                uom: item.uom || '-', 
+                type: type, 
+                qty: qty 
+            });
+            saveData(); renderLogsTable(); closeModal('manual-log-modal');
+        }
+
         function renderLogsTable() {
-            document.getElementById('logs-table-body').innerHTML = [...logs].reverse().map(l => `<tr class="border-b"><td class="p-2">${l.timestamp}</td><td class="p-2">${l.user}</td><td class="p-2 font-mono">${l.code}</td><td class="p-2 font-bold ${l.type==='IN'?'text-green-600':'text-red-600'}">${l.type}</td><td class="p-2 font-bold">${l.qty}</td></tr>`).join('');
+            document.getElementById('logs-table-body').innerHTML = [...logs].reverse().map(l => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-2 text-xs text-gray-500">${l.timestamp}</td><td class="p-2 font-bold">${l.user}</td>
+                    <td class="p-2 font-mono">${l.code}</td><td class="p-2 font-bold ${l.type==='IN'?'text-green-700':'text-red-600'}">${l.type}</td>
+                    <td class="p-2 font-bold">${l.qty}</td>
+                    <td class="p-2 text-xs text-gray-500">${l.uom || '-'}</td>
+                </tr>`).join('');
         }
 
         // --- UTILS & MOCK FUNCTIONS ---
@@ -484,21 +579,34 @@
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
         function toggleAllCheckboxes(masterCb) { document.querySelectorAll('.print-cb').forEach(cb => cb.checked = masterCb.checked); }
 
-        function handleAuthClick() { alert("To use Google Drive Sync, you must enter your Client ID in the HTML file."); }
+        function handleAuthClick() { alert("Google Drive Sync requires the Client ID logic to be activated in the code."); }
         function handleSignoutClick() { alert("Google Drive disconnected."); }
 
-        // --- EXPORT & PRINT (Unchanged from V4, includes Closing Stock) ---
+        function factoryReset() {
+            if(confirm("WARNING: This will delete ALL Items, Logs, and Users from this device.\nYou cannot undo this without a PC Backup file.\n\nDo you want to proceed?")) {
+                const check = prompt("Type 'RESET' to confirm deletion of all data:");
+                if (check === "RESET") {
+                    localStorage.clear(); sessionStorage.clear();
+                    alert("System Data Wiped Successfully. Returning to Login."); location.reload();
+                } else { alert("Factory Reset cancelled."); }
+            }
+        }
+
+        // --- EXPORT & PRINT ---
         function exportCSV(type) {
             let dataToExport = [];
             if (type === 'master') {
                 if (!items.length) return alert("No items to export.");
                 dataToExport = items.map(item => ({
-                    "Item Code": item.code, "Item Name": item.name, "Opening Stock": item.openStock,
+                    "Item Code": item.code, "Item Name": item.name, "UOM": item.uom || '-', "Opening Stock": item.openStock,
                     "Min Level": item.minStock, "Lead Time": item.leadTime, "Closing Stock": calculateCurrentStock(item.code)
                 }));
             } else {
                 if (!logs.length) return alert("No logs to export.");
-                dataToExport = logs;
+                dataToExport = logs.map(l => ({
+                    "Date/Time": l.timestamp, "User": l.user, "Item Code": l.code, 
+                    "Type": l.type, "Qty": l.qty, "UOM": l.uom || '-'
+                }));
             }
             const keys = Object.keys(dataToExport[0]);
             const csvContent = "data:text/csv;charset=utf-8," + keys.join(",") + "\n" + dataToExport.map(row => keys.map(k => `"${row[k]}"`).join(",")).join("\n");
